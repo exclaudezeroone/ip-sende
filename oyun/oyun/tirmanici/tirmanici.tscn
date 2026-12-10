@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://oyun/tirmanici/tirmanici_gorunumu.gd" id="1"]
 
+[ext_resource type="Script" path="res://oyun/tirmanici/beden_yaylanmasi.gd" id="2"]
+
 [sub_resource type="StandardMaterial3D" id="giysi"]
 albedo_color = Color(1.0000, 0.9451, 0.8078, 1)
 diffuse_mode = 3
@@ -61,23 +63,26 @@ size = Vector3(0.17, 0.17, 0.17)
 [node name="Tirmanici" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Govde" type="MeshInstance3D" parent="."]
+[node name="Beden" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Govde" type="MeshInstance3D" parent="Beden"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("govde_ag")
 
-[node name="Bas" type="MeshInstance3D" parent="."]
+[node name="Bas" type="MeshInstance3D" parent="Beden"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
 mesh = SubResource("bas_ag")
 
-[node name="Atki" type="MeshInstance3D" parent="."]
+[node name="Atki" type="MeshInstance3D" parent="Beden"]
 transform = Transform3D(-1.0000, -0.0000, 0, 0.0000, -1.0000, 0, 0, 0, 1, 0, 0.25, 0.27)
 mesh = SubResource("atki_ag")
 
-[node name="BotSol" type="MeshInstance3D" parent="."]
+[node name="BotSol" type="MeshInstance3D" parent="Beden"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, -0.63, 0)
 mesh = SubResource("bot_ag")
 
-[node name="BotSag" type="MeshInstance3D" parent="."]
+[node name="BotSag" type="MeshInstance3D" parent="Beden"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, -0.63, 0)
 mesh = SubResource("bot_ag")
 

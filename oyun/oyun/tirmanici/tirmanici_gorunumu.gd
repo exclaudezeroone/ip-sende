@@ -15,6 +15,7 @@ const HAVADAKI_EL := Vector2(0.4, 0.75)
 var _benzetim: TirmanisBenzetimi
 var _kayma := Vector2.ZERO
 
+@onready var _beden: BedenYaylanmasi = $Beden
 @onready var _kollar: Array[MeshInstance3D] = [$KolSol, $KolSag]
 @onready var _eller: Array[MeshInstance3D] = [$ElSol, $ElSag]
 
@@ -22,6 +23,7 @@ var _kayma := Vector2.ZERO
 func bagla(benzetim: TirmanisBenzetimi) -> void:
 	_benzetim = benzetim
 	_benzetim.tutundu.connect(_tutununca)
+	_beden.bagla(benzetim)
 	_yerlestir()
 	reset_physics_interpolation()
 
@@ -30,6 +32,7 @@ func bagla(benzetim: TirmanisBenzetimi) -> void:
 func guncelle(sure: float) -> void:
 	_kayma = _kayma.move_toward(Vector2.ZERO, _kayma.length() * sure / YERLESME_SURESI + sure)
 	_yerlestir()
+	_beden.guncelle(sure)
 
 
 func _tutununca(_tas: int) -> void:
