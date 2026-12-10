@@ -13,7 +13,16 @@ roughness = 1.0
 
 [sub_resource type="BoxMesh" id="duvar_ag"]
 material = SubResource("kaya")
-size = Vector3(26, 24, 0.5)
+size = Vector3(40, 24, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="toprak"]
+albedo_color = Color(0.4510, 0.2706, 0.3255, 1)
+diffuse_mode = 3
+specular_mode = 2
+
+[sub_resource type="BoxMesh" id="kutle_ag"]
+material = SubResource("toprak")
+size = Vector3(40, 4, 0.9)
 
 [node name="Katman01" type="Node3D"]
 script = ExtResource("1")
@@ -59,7 +68,7 @@ boyut = Vector2(2.4, 2.8)
 
 [node name="Zemin" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-genislik = 16.0
+genislik = 40.0
 
 [node name="AralikAlti" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.0, 0)
@@ -72,3 +81,7 @@ genislik = 3.0
 [node name="Duvar" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -0.3)
 mesh = SubResource("duvar_ag")
+
+[node name="ZeminKutlesi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.35, 0.45)
+mesh = SubResource("kutle_ag")
