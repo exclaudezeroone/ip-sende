@@ -19,6 +19,9 @@ extends Resource
 @export_group("Tutuş")
 @export var el_menzili := 1.75
 @export var yakalama_menzili := 1.25
-@export var tas_yaricapi := 0.28
+## Taşın görünen biçimi, tutulan noktaya göre. Nişan alanı budur.
+@export var tas_yarim_genislik := 0.28
+@export var tas_ust := 0.055
+@export var tas_alt := 0.28
 @export var yakalama_payi_adimi := 6
 @export var onceki_tas_kilidi_adimi := 15

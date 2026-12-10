@@ -58,11 +58,11 @@ func _fare_nisani(kare: GirdiKaresi) -> void:
 	kare.tolerans = kare.nisan.distance_to(_duzleme_dusur(_fare + Vector2(pay, 0.0)))
 
 
-## Ekran noktasının oynanış düzlemindeki (z = 0) karşılığı.
+## Ekran noktasının taşların görünen yüzü düzlemindeki karşılığı.
 func _duzleme_dusur(ekran: Vector2) -> Vector2:
 	var kamera := get_viewport().get_camera_3d()
 	var isin_basi := kamera.project_ray_origin(ekran)
 	var isin_yonu := kamera.project_ray_normal(ekran)
-	var uzaklik := -isin_basi.z / isin_yonu.z
+	var uzaklik := (TasDugumu.ON_YUZ - isin_basi.z) / isin_yonu.z
 	var nokta := isin_basi + isin_yonu * uzaklik
 	return Vector2(nokta.x, nokta.y)

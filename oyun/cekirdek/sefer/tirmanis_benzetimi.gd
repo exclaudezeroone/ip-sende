@@ -65,7 +65,7 @@ func guc_orani() -> float:
 
 ## Nişanın altındaki taş; asılı olunan taş sayılmaz.
 func hedef_tas() -> int:
-	return HedefSecici.noktadaki_tas(rota, nisan, ayarlar.tas_yaricapi + tolerans, tas)
+	return HedefSecici.noktadaki_tas(rota, nisan, ayarlar, tolerans, tas)
 
 
 ## Şimdi basılırsa doğrudan tutulacak taşlar için doğru döner.

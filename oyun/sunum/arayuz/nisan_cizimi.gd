@@ -1,16 +1,17 @@
 class_name NisanCizimi
 extends Control
-## Aday taşın halkası ve sıçrama yayı. Renk yanında biçimle de ayrılır:
-## kapalı halka "basarsan tutarsın", kesik halka "havada tutulabilir".
+## Aday taşın çerçevesi ve sıçrama yayı. Renk yanında biçimle de ayrılır:
+## kapalı çerçeve "basarsan tutarsın", kesik çerçeve "havada tutulabilir".
 
 const HALKA_RENGI := Color("fff1ce")
 const YAY_RENGI := Color("ffc168")
 const GOLGE_RENGI := Color("202b42")
-const HALKA_PIKSEL := 24.0
+## Çerçevenin taştan uzaklığı ve kapanırken eklenen pay.
+const CERCEVE_BOSLUGU := 4.0
 const KAPANMA_PIKSEL := 14.0
 const KAPANMA_HIZI := 10.0
 const KALINLIK := 3.0
-const KESIK_SAYISI := 6
+const KESIK_BOYU := 6.0
 const YAY_ADIMI := 90
 const NOKTA_ARASI := 3
 
@@ -44,30 +45,34 @@ func _draw() -> void:
 	if benzetim.hazirlaniyor:
 		_yayi_ciz()
 	if _aday >= 0:
-		var yaricap := HALKA_PIKSEL + KAPANMA_PIKSEL * (1.0 - _kapanma)
-		draw_arc(
-			_ekranda(benzetim.rota.taslar[_aday]),
-			yaricap,
-			0.0,
-			TAU,
-			40,
-			HALKA_RENGI,
-			KALINLIK,
-			true
-		)
+		var cerceve := _cerceve(_aday).grow(KAPANMA_PIKSEL * (1.0 - _kapanma))
+		draw_rect(cerceve, HALKA_RENGI, false, KALINLIK)
 
 
 func _tutulabilirleri_ciz() -> void:
 	var benzetim := _sefer.benzetim
-	var dilim := TAU / KESIK_SAYISI
 	for tas in benzetim.rota.taslar.size():
 		if tas == _aday or not benzetim.el_yetisir(tas):
 			continue
-		var orta := _ekranda(benzetim.rota.taslar[tas])
-		for i in KESIK_SAYISI:
-			draw_arc(
-				orta, HALKA_PIKSEL, i * dilim, (i + 0.5) * dilim, 8, HALKA_RENGI, KALINLIK, true
-			)
+		var kutu := _cerceve(tas)
+		var koseler: Array[Vector2] = [
+			kutu.position,
+			Vector2(kutu.end.x, kutu.position.y),
+			kutu.end,
+			Vector2(kutu.position.x, kutu.end.y)
+		]
+		for i in koseler.size():
+			var sonraki := koseler[(i + 1) % koseler.size()]
+			draw_dashed_line(koseler[i], sonraki, HALKA_RENGI, KALINLIK, KESIK_BOYU)
+
+
+## Taşın ekranda kapladığı alanın çevresi.
+func _cerceve(tas: int) -> Rect2:
+	var ayarlar := _sefer.benzetim.ayarlar
+	var nokta := _sefer.benzetim.rota.taslar[tas]
+	var sol_ust := _ekranda(nokta + Vector2(-ayarlar.tas_yarim_genislik, ayarlar.tas_ust))
+	var sag_alt := _ekranda(nokta + Vector2(ayarlar.tas_yarim_genislik, -ayarlar.tas_alt))
+	return Rect2(sol_ust, sag_alt - sol_ust).grow(CERCEVE_BOSLUGU)
 
 
 func _yayi_ciz() -> void:
@@ -79,4 +84,4 @@ func _yayi_ciz() -> void:
 
 
 func _ekranda(nokta: Vector2) -> Vector2:
-	return _kamera.unproject_position(Vector3(nokta.x, nokta.y, TirmaniciGorunumu.DERINLIK * 0.5))
+	return _kamera.unproject_position(Vector3(nokta.x, nokta.y, TasDugumu.ON_YUZ))
