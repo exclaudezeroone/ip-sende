@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oyun/rota/sahanlik_dugumu.gd" id="1"]
+
+[node name="Sahanlik" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Yuz" type="MeshInstance3D" parent="."]

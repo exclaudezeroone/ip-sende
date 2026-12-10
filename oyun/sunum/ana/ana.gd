@@ -1,0 +1,11 @@
+extends Node
+## Oyunun giriş sahnesi: oynanışı sunuma bağlar.
+
+@onready var _sefer: Sefer = $Sefer
+@onready var _kamera: TakipKamerasi = $TakipKamerasi
+@onready var _nisan: NisanCizimi = $Arayuz/NisanCizimi
+
+
+func _ready() -> void:
+	_kamera.bagla(_sefer)
+	_nisan.bagla(_sefer, _kamera)
