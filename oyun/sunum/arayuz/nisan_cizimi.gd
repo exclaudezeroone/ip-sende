@@ -1,40 +1,32 @@
 class_name NisanCizimi
 extends Control
-## Güç toplanırken sıçrama yayını çizer: uca doğru incelip renk değiştiren
-## akan boncuklar, elin bir taşa yetiştiği bölümde ışıklı halkalar ve iniş
-## yerinde yayılan bir dalga.
+## Güç toplanırken sıçrama yayını sade biçimde çizer: soluk noktalar, elin bir
+## taşa yetiştiği bölümde biraz daha belirgin noktalar ve iniş yerinde çarpı.
 
-const BAS_RENGI := Color("ffc168")
-const SON_RENGI := Color("ff8870")
-const YAKALAMA_RENGI := Color("fff1ce")
+const YAY_RENGI := Color("fff1ce")
 const GOLGE_RENGI := Color("202b42")
 ## İki katmanın en yüksek duvarından düşüşü de sonuna kadar gösterir.
 const YAY_ADIMI := 300
 ## Ölçüler 720p ekran pikseli.
-const NOKTA_ARALIGI := 16.0
-const BAS_YARICAPI := 4.2
-const SON_YARICAPI := 2.0
-const KENAR_PAYI := 1.4
-const HALE_YARICAPI := 9.0
-const HALE_KATMANI := 3
-const HALE_SAYDAMLIGI := 0.09
-const HALKA_PAYI := 1.8
-## Gövdenin üstüne boncuk gelmesin.
-const BASLANGIC_BOSLUGU := 22.0
-const AKIS_HIZI := 34.0
-const BELIRME_HIZI := 6.0
-const BAS_SAYDAMLIK := 0.95
-const SON_SAYDAMLIK := 0.4
-## Yay boyunca ilerleyen parıltı: boyuna oranla büyüme, dalga boyu ve hızı.
-const DALGA_PAYI := 0.22
-const DALGA_BOYU := 110.0
-const DALGA_HIZI := 7.0
-## İniş halkası (metre ve oran).
-const INIS_YARICAPI := 0.32
-const INIS_BASIKLIGI := 0.32
-const DALGA_SAYISI := 2
-const DALGA_YAYILMASI := 0.9
-const DALGA_SURATI := 0.9
+const NOKTA_ARALIGI := 20.0
+const NOKTA_YARICAPI := 2.0
+const YAKALAMA_YARICAPI := 3.0
+## Açık zeminde (buz) kaybolmasın diye ince koyu kenar.
+const KENAR_PAYI := 1.0
+const KENAR_SAYDAMLIGI := 0.6
+## Gövdenin üstüne nokta gelmesin.
+const BASLANGIC_BOSLUGU := 24.0
+const AKIS_HIZI := 24.0
+const BELIRME_HIZI := 8.0
+const BAS_SAYDAMLIK := 0.55
+const SON_SAYDAMLIK := 0.2
+const YAKALAMA_SAYDAMLIGI := 0.85
+## Çarpının yarım kolu (metre) ve çizgisi.
+const CARPI_KOLU := 0.17
+const CARPI_BASIKLIGI := 0.6
+const CARPI_KALINLIGI := 3.0
+const CARPI_GOLGE_PAYI := 2.0
+const CARPI_SAYDAMLIGI := 0.85
 
 var _sefer: Sefer
 var _kamera: Camera3D
@@ -62,66 +54,49 @@ func _draw() -> void:
 	_noktalari_ciz(yol)
 	# Yay adım sınırından önce bittiyse bir yüzeye inmiştir.
 	if yol.size() <= YAY_ADIMI:
-		_inisi_ciz(yol[yol.size() - 1])
+		_carpi_ciz(yol[yol.size() - 1])
 
 
-## Boncuklar ekranda eşit aralıklıdır, zamanla ileri kayar; güç toplanmaya
-## başlayınca yay gövdeden uca doğru açılır.
+## Noktalar ekranda eşit aralıklıdır ve zamanla ileri kayar.
 func _noktalari_ciz(yol: PackedVector2Array) -> void:
 	var siradaki := BASLANGIC_BOSLUGU + fposmod(_zaman * AKIS_HIZI, NOKTA_ARALIGI)
 	var gidilen := 0.0
 	var onceki := _ekranda(yol[0])
-	for i in range(1, ceili(yol.size() * _gorunurluk)):
+	for i in range(1, yol.size()):
 		var simdiki := _ekranda(yol[i])
 		var boy := onceki.distance_to(simdiki)
 		while siradaki <= gidilen + boy:
 			var yer := onceki.lerp(simdiki, (siradaki - gidilen) / boy)
 			var oran := float(i) / yol.size()
-			var dalga := sin(siradaki * TAU / DALGA_BOYU - _zaman * DALGA_HIZI)
-			var olcek := 1.0 + DALGA_PAYI * maxf(dalga, 0.0)
-			_boncuk_ciz(yer, oran, olcek, _sefer.benzetim.yolda_yakalanir(yol[i], i))
+			_noktayi_ciz(yer, oran, _sefer.benzetim.yolda_yakalanir(yol[i], i))
 			siradaki += NOKTA_ARALIGI
 		gidilen += boy
 		onceki = simdiki
 
 
-func _boncuk_ciz(yer: Vector2, oran: float, olcek: float, yakalanir: bool) -> void:
+func _noktayi_ciz(yer: Vector2, oran: float, yakalanir: bool) -> void:
 	var saydamlik := lerpf(BAS_SAYDAMLIK, SON_SAYDAMLIK, oran)
-	var yaricap := lerpf(BAS_YARICAPI, SON_YARICAPI, oran) * olcek
-	var renk := BAS_RENGI.lerp(SON_RENGI, oran)
+	var yaricap := NOKTA_YARICAPI
 	if yakalanir:
-		renk = YAKALAMA_RENGI
-		saydamlik = BAS_SAYDAMLIK
-		yaricap = BAS_YARICAPI * olcek
-		_hale_ciz(yer, HALE_YARICAPI * olcek)
-		var halka := Color(renk, saydamlik * 0.55)
-		draw_arc(yer, yaricap + KENAR_PAYI + HALKA_PAYI, 0.0, TAU, 20, halka, 1.2, true)
-	draw_circle(yer, yaricap + KENAR_PAYI, Color(GOLGE_RENGI, saydamlik * 0.7), true, -1.0, true)
-	draw_circle(yer, yaricap, Color(renk, saydamlik), true, -1.0, true)
+		saydamlik = YAKALAMA_SAYDAMLIGI
+		yaricap = YAKALAMA_YARICAPI
+	var kenar := Color(GOLGE_RENGI, saydamlik * KENAR_SAYDAMLIGI * _gorunurluk)
+	draw_circle(yer, yaricap + KENAR_PAYI, kenar, true, -1.0, true)
+	draw_circle(yer, yaricap, Color(YAY_RENGI, saydamlik * _gorunurluk), true, -1.0, true)
 
 
-## Üst üste binen saydam daireler yumuşak bir ışık verir.
-func _hale_ciz(yer: Vector2, yaricap: float) -> void:
-	for katman in range(1, HALE_KATMANI + 1):
-		var boy := yaricap * (1.0 + 0.35 * katman)
-		draw_circle(yer, boy, Color(YAKALAMA_RENGI, HALE_SAYDAMLIGI / katman), true, -1.0, true)
-
-
-## Ayakların basacağı yerde yassı bir halka ve ondan yayılan dalgalar.
-func _inisi_ciz(merkez: Vector2) -> void:
+## Ayakların basacağı yerde küçük, yassı bir çarpı.
+func _carpi_ciz(merkez: Vector2) -> void:
 	var ayak := merkez - Vector2(0.0, _sefer.benzetim.ayarlar.yari_boy)
 	var orta := _ekranda(ayak)
-	var yaricap := orta.distance_to(_ekranda(ayak + Vector2(INIS_YARICAPI, 0.0)))
-	draw_set_transform(orta, 0.0, Vector2(1.0, INIS_BASIKLIGI))
-	draw_circle(Vector2.ZERO, yaricap, Color(BAS_RENGI, 0.28 * _gorunurluk))
-	var cember := Color(YAKALAMA_RENGI, BAS_SAYDAMLIK * _gorunurluk)
-	draw_arc(Vector2.ZERO, yaricap, 0.0, TAU, 32, cember, 2.5, true)
-	for i in DALGA_SAYISI:
-		var evre := fposmod(_zaman * DALGA_SURATI + float(i) / DALGA_SAYISI, 1.0)
-		var renk := Color(YAKALAMA_RENGI, (1.0 - evre) * 0.7 * _gorunurluk)
-		var cap := yaricap * (1.0 + DALGA_YAYILMASI * evre)
-		draw_arc(Vector2.ZERO, cap, 0.0, TAU, 32, renk, 1.5, true)
-	draw_set_transform(Vector2.ZERO)
+	var kol := orta.distance_to(_ekranda(ayak + Vector2(CARPI_KOLU, 0.0)))
+	var saydamlik := CARPI_SAYDAMLIGI * _gorunurluk
+	var renkler: Array[Color] = [Color(GOLGE_RENGI, saydamlik), Color(YAY_RENGI, saydamlik)]
+	var kalinliklar: Array[float] = [CARPI_KALINLIGI + CARPI_GOLGE_PAYI, CARPI_KALINLIGI]
+	for katman in renkler.size():
+		for yon: float in [-1.0, 1.0]:
+			var uc := Vector2(kol, kol * CARPI_BASIKLIGI * yon)
+			draw_line(orta - uc, orta + uc, renkler[katman], kalinliklar[katman], true)
 
 
 ## Yay, tırmanıcının çizildiği derinliktedir.
