@@ -9,6 +9,14 @@ extends Resource
 @export var tam_guc_adimi := 45
 ## Yerden sıçrarken yönün en küçük dikey bileşeni.
 @export var yerden_en_az_dikey := 0.25
+## 0: doğrusal güç; 1: yumuşak başlangıç ve bitiş. Uç değerler korunur.
+@export_range(0.0, 1.0, 0.01) var guc_yumusatma := 0.35
+## Aşağı nişanda sağ/sol yön geçişinin yumuşatıldığı birim yön bileşeni.
+## 0 eski sert yön sınırını geri getirir; 0.18 yaklaşık 10 dereceye karşılık gelir.
+@export_range(0.0, 0.5, 0.01) var yerden_yon_gecis_payi := 0.18
+## Saniye başına yatay hava direnci. 0 eski balistik davranışı korur.
+## Dikey hareket ve yerçekimi değiştirilmez; sıçrama yüksekliği korunur.
+@export_range(0.0, 1.0, 0.005) var yatay_hava_direnci := 0.035
 
 @export_group("Beden")
 @export var yari_boy := 0.9

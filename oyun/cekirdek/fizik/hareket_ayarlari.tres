@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1")
+guc_yumusatma = 0.35
+yerden_yon_gecis_payi = 0.18
+yatay_hava_direnci = 0.035

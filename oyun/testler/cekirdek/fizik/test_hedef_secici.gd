@@ -40,3 +40,13 @@ func test_nisan_alani_gorunen_tasla_ayni() -> void:
 	dogru_mu(is_equal_approx(kutu.end.y, AYARLAR.tas_ust), "üst")
 	dogru_mu(is_equal_approx(-kutu.position.y, AYARLAR.tas_alt), "alt")
 	dogru_mu(is_equal_approx(kutu.end.z, TasDugumu.ON_YUZ), "ön yüz")
+
+
+func test_kontrolcu_yone_en_yakin_tasi_secer() -> void:
+	var rota := RotaVerisi.new()
+	rota.taslar = PackedVector2Array([Vector2(1.0, 0.3), Vector2(1.0, 0.05), Vector2(-1.0, 0.0)])
+	var sag := Vector2(1.0, 0.0)
+	esit_mi(HedefSecici.yondeki_tas(rota, Vector2.ZERO, sag, 2.0, -1), 1, "açıca en yakın")
+	esit_mi(HedefSecici.yondeki_tas(rota, Vector2.ZERO, sag, 2.0, 1), 0, "hariç tutulan")
+	esit_mi(HedefSecici.yondeki_tas(rota, Vector2.ZERO, sag, 0.5, -1), -1, "menzil dışı")
+	esit_mi(HedefSecici.yondeki_tas(rota, Vector2.ZERO, Vector2.ZERO, 2.0, -1), -1, "yön yok")
