@@ -5,11 +5,17 @@ extends RefCounted
 signal tutundu(tas: int)
 signal sicradi
 signal indi(dusus: float)
+signal ipte_kaldi
+signal halka_takildi(halka: int)
 
-enum Durum { AYAKTA, ASILI, HAVADA }
+enum Durum { AYAKTA, ASILI, HAVADA, ASKIDA }
+
+## İpte sallanırken hızın saniyede sönen oranı.
+const ASKI_SONUMU := 1.5
 
 var ayarlar: HareketAyarlari
 var rota: RotaVerisi
+var ip: Ip
 
 var durum := Durum.AYAKTA
 var konum: Vector2
@@ -35,12 +41,17 @@ func _init(yeni_rota: RotaVerisi, yeni_ayarlar: HareketAyarlari) -> void:
 	ayarlar = yeni_ayarlar
 	konum = rota.baslangic
 	nisan = konum
+	ip = Ip.new(rota.makara)
 
 
 func adim(girdi: GirdiKaresi) -> void:
 	_adim_no += 1
 	nisan = girdi.nisan
 	tolerans = girdi.tolerans
+	if girdi.fren_hedefi >= 0:
+		ip.kolu_ayarla(girdi.fren_hedefi == 1, konum, durum == Durum.HAVADA)
+	if girdi.etkilesim:
+		_halka_tak()
 	if girdi.iptal:
 		hazirlaniyor = false
 		_istek = -1
@@ -51,8 +62,9 @@ func adim(girdi: GirdiKaresi) -> void:
 			_sicra()
 		elif not girdi.basildi:
 			guc_adimi += 1
-	if durum == Durum.HAVADA:
+	if durum == Durum.HAVADA or durum == Durum.ASKIDA:
 		_uc()
+	ip.guncelle(konum, durum == Durum.AYAKTA or durum == Durum.ASILI)
 
 
 func omuz() -> Vector2:
@@ -74,7 +86,20 @@ func el_yetisir(aday: int) -> bool:
 		return false
 	var menzil := ayarlar.yakalama_menzili if durum == Durum.HAVADA else ayarlar.el_menzili
 	var kilitli := aday == _kilitli_tas and _kilit_kalan > 0
-	return not kilitli and omuz().distance_to(rota.taslar[aday]) <= menzil
+	if kilitli or not ip.yeter(rota.taslar[aday] - Vector2(0.0, ayarlar.asili_mesafesi)):
+		return false
+	return omuz().distance_to(rota.taslar[aday]) <= menzil
+
+
+## Güvendeyken eli yetişen, henüz takılmamış halka; yoksa -1.
+func takilabilir_halka() -> int:
+	if durum != Durum.AYAKTA and durum != Durum.ASILI:
+		return -1
+	for halka in rota.halkalar.size():
+		var yer := rota.halkalar[halka]
+		if not ip.noktalar.has(yer) and omuz().distance_to(yer) <= ayarlar.el_menzili:
+			return halka
+	return -1
 
 
 ## Bırakılırsa gövdenin izleyeceği yay.
@@ -107,7 +132,7 @@ func _basildi() -> void:
 			_istek_kalan = ayarlar.yakalama_payi_adimi
 	elif el_yetisir(aday):
 		_tutun(aday)
-	else:
+	elif durum != Durum.ASKIDA:
 		hazirlaniyor = true
 		guc_adimi = 0
 
@@ -140,11 +165,37 @@ func _uc() -> void:
 		_in()
 		return
 	konum = yeni
+	_ipi_uygula()
 	_tepe = maxf(_tepe, konum.y)
 	for aday in rota.taslar.size():
 		if el_yetisir(aday):
 			_menzilde[aday] = _adim_no
 	_istegi_isle()
+
+
+## İp gerilirse gövde ipte kalır; taşın içinden çekilmez.
+func _ipi_uygula() -> void:
+	if durum == Durum.ASKIDA:
+		hiz *= 1.0 - ASKI_SONUMU * Yorunge.ADIM
+		if not ip.frende:
+			durum = Durum.HAVADA
+	var sonuc := ip.kisitla(konum, hiz)
+	if sonuc.is_empty():
+		return
+	hiz = sonuc[1]
+	if not rota.engeller.any(func(engel: Rect2) -> bool: return engel.has_point(sonuc[0])):
+		konum = sonuc[0]
+	if durum != Durum.ASKIDA:
+		durum = Durum.ASKIDA
+		_istek = -1
+		ipte_kaldi.emit()
+
+
+func _halka_tak() -> void:
+	var halka := takilabilir_halka()
+	if halka >= 0:
+		ip.tak(rota.halkalar[halka], konum)
+		halka_takildi.emit(halka)
 
 
 func _istegi_isle() -> void:

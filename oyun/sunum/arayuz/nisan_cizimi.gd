@@ -27,6 +27,7 @@ const CARPI_BASIKLIGI := 0.6
 const CARPI_KALINLIGI := 3.0
 const CARPI_GOLGE_PAYI := 2.0
 const CARPI_SAYDAMLIGI := 0.85
+const CENTIK_YARIM_BOYU := 10.0
 
 var _sefer: Sefer
 var _kamera: Camera3D
@@ -51,6 +52,12 @@ func _draw() -> void:
 	if not benzetim.hazirlaniyor:
 		return
 	var yol := benzetim.nisan_yolu(YAY_ADIMI)
+	var sinir := benzetim.ip.yol_siniri(yol)
+	if sinir < yol.size():
+		yol = yol.slice(0, maxi(sinir, 2))
+		_noktalari_ciz(yol)
+		_centik_ciz(yol[yol.size() - 2], yol[yol.size() - 1])
+		return
 	_noktalari_ciz(yol)
 	# Yay adım sınırından önce bittiyse bir yüzeye inmiştir.
 	if yol.size() <= YAY_ADIMI:
@@ -83,6 +90,16 @@ func _noktayi_ciz(yer: Vector2, oran: float, yakalanir: bool) -> void:
 	var kenar := Color(GOLGE_RENGI, saydamlik * KENAR_SAYDAMLIGI * _gorunurluk)
 	draw_circle(yer, yaricap + KENAR_PAYI, kenar, true, -1.0, true)
 	draw_circle(yer, yaricap, Color(YAY_RENGI, saydamlik * _gorunurluk), true, -1.0, true)
+
+
+## İpin gergin kalacağı yerde yola dik kısa bir çizgi.
+func _centik_ciz(onceki: Vector2, son: Vector2) -> void:
+	var yer := _ekranda(son)
+	var dik := _ekranda(onceki).direction_to(yer).orthogonal() * CENTIK_YARIM_BOYU
+	var golge := Color(GOLGE_RENGI, CARPI_SAYDAMLIGI * _gorunurluk)
+	draw_line(yer - dik, yer + dik, golge, CARPI_KALINLIGI + CARPI_GOLGE_PAYI, true)
+	var renk := Color(YAY_RENGI, CARPI_SAYDAMLIGI * _gorunurluk)
+	draw_line(yer - dik, yer + dik, renk, CARPI_KALINLIGI, true)
 
 
 ## Ayakların basacağı yerde küçük, yassı bir çarpı.

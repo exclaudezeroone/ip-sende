@@ -31,6 +31,9 @@ func oku(benzetim: TirmanisBenzetimi) -> GirdiKaresi:
 	kare.basildi = Input.is_action_just_pressed("eylem")
 	kare.birakildi = Input.is_action_just_released("eylem")
 	kare.iptal = Input.is_action_just_pressed("iptal")
+	kare.etkilesim = Input.is_action_just_pressed("etkilesim")
+	if Input.is_action_just_pressed("fren"):
+		kare.fren_hedefi = 0 if benzetim.ip.frende else 1
 	if _kontrolcu:
 		kare.nisan = _cubuk_nisani(benzetim)
 	else:

@@ -5,6 +5,9 @@ extends RefCounted
 var taslar := PackedVector2Array()
 var sahanliklar: Array[Sahanlik] = []
 var baslangic := Vector2.ZERO
+## Kamptaki makaranın yeri ve ipin takılabildiği halkalar.
+var makara := Vector2.ZERO
+var halkalar := PackedVector2Array()
 ## Gövde merkezinin giremeyeceği alanlar. Yatayda başka sınır yoktur.
 var engeller: Array[Rect2] = []
 

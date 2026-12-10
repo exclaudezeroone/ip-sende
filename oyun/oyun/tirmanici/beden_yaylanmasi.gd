@@ -23,6 +23,7 @@ func bagla(benzetim: TirmanisBenzetimi) -> void:
 	benzetim.sicradi.connect(func() -> void: _it(SICRAMA_UZAMASI))
 	benzetim.tutundu.connect(func(_tas: int) -> void: _it(TUTUNMA_EZILMESI))
 	benzetim.indi.connect(_ininca)
+	benzetim.ipte_kaldi.connect(func() -> void: _it(TUTUNMA_EZILMESI))
 
 
 func guncelle(sure: float) -> void:

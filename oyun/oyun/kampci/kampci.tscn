@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oyun/kampci/kampci_gorunumu.gd" id="1"]
+[ext_resource type="Script" path="res://oyun/boya/boyali_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://varliklar/modeller/kampci_beden.glb" id="3"]
+[ext_resource type="PackedScene" path="res://varliklar/modeller/makara.glb" id="4"]
+[ext_resource type="PackedScene" path="res://varliklar/modeller/makara_kolu.glb" id="5"]
+
+[node name="Kampci" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Beden" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, -0.11, 0.45)
+script = ExtResource("2")
+model = ExtResource("3")
+
+[node name="Makara" type="Node3D" parent="."]
+script = ExtResource("2")
+model = ExtResource("4")
+
+[node name="Kol" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Kol"]
+script = ExtResource("2")
+model = ExtResource("5")

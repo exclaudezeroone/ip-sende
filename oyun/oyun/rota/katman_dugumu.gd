@@ -14,11 +14,14 @@ func rota_verisi(ayarlar: HareketAyarlari) -> RotaVerisi:
 			var kalinlik := SahanlikDugumu.KALINLIK
 			var taban := yer - Vector2(0.0, kalinlik)
 			_engel_ekle(rota, taban, Vector2(genislik, kalinlik), ayarlar.yari_en, ayarlar)
+		elif dugum is HalkaDugumu:
+			rota.halkalar.append(yer)
 		elif dugum is DuvarDugumu:
 			var boyut := (dugum as DuvarDugumu).boyut
 			_engel_ekle(rota, yer, boyut, ayarlar.duvar_payi, ayarlar)
 	var baslangic := get_node("Baslangic") as Node3D
 	rota.baslangic = _duzlemdeki_yer(baslangic)
+	rota.makara = _duzlemdeki_yer(get_node("Makara") as Node3D)
 	return rota
 
 

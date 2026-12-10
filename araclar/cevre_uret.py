@@ -3,6 +3,7 @@
 Çalıştırma: blender -b --python araclar/cevre_uret.py
 Taşın dış ölçüsü hareket_ayarlari.gd içindeki tas_* değerleriyle aynı olmalı.
 """
+import math
 import pathlib
 import random
 import sys
@@ -90,5 +91,36 @@ def buz():
     p.yaz("buz")
 
 
-for uret in (tas, raf_dilimi, arka_kaya, kaya_kenari, toprak, buz):
+def halka():
+    """Küçük, vidalı, yuvarlak emniyet halkası; kökü ipin geçtiği orta."""
+    p = Parca()
+    for i in range(10):
+        a0, a1 = math.tau * i / 10, math.tau * (i + 1) / 10
+        dis = [(r * math.cos(a), r * math.sin(a)) for r, a in ((0.11, a0), (0.2, a0), (0.2, a1), (0.11, a1))]
+        p.prizma(dis, 0.3, 0.42, "#77DED2")
+    p.kutu(-0.07, 0.07, 0.18, 0.3, 0.0, 0.36, "#334764")
+    p.kutu(-0.03, 0.03, 0.21, 0.27, 0.36, 0.39, "#FFF1CE")
+    p.yaz("halka")
+
+
+def makara():
+    """Ahşap tamburlu makara; kökü tamburun ortası, ayağı y = -1."""
+    p = Parca()
+    for x in (-0.34, 0.26):
+        p.kutu(x, x + 0.08, -1.0, 0.1, 0.3, 0.5, "#734553")
+    tambur = [(0.24 * math.cos(math.tau * i / 10), 0.24 * math.sin(math.tau * i / 10)) for i in range(10)]
+    p.prizma(tambur, 0.25, 0.55, "#C97C49", kabarti=0.04)
+    p.prizma([(x * 0.55, y * 0.55) for x, y in tambur], 0.55, 0.62, "#FFF1CE")
+    p.yaz("makara")
+
+
+def makara_kolu():
+    """Makaranın kolu; kökü dönme ekseni, sapı yukarıda."""
+    p = Parca()
+    p.kutu(-0.035, 0.035, 0.0, 0.42, 0.62, 0.68, "#202B42")
+    p.govde([(0.38, 0.07, 0.07), (0.52, 0.07, 0.07)], "#FFE177", (0.0, 0.65), dilim=8)
+    p.yaz("makara_kolu")
+
+
+for uret in (tas, raf_dilimi, arka_kaya, kaya_kenari, toprak, buz, halka, makara, makara_kolu):
     uret()

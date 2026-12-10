@@ -6,6 +6,7 @@ const TESTLER: Array[String] = [
 	"res://testler/cekirdek/fizik/test_hedef_secici.gd",
 	"res://testler/cekirdek/fizik/test_duvar.gd",
 	"res://testler/cekirdek/sefer/test_tirmanis.gd",
+	"res://testler/cekirdek/ip/test_ip.gd",
 	"res://testler/rota_verisi/test_katman_01.gd",
 ]
 
