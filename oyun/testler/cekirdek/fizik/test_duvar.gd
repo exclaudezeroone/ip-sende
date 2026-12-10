@@ -6,7 +6,7 @@ const AYARLAR := preload("res://cekirdek/fizik/hareket_ayarlari.tres")
 func _rota(duvar := Rect2()) -> RotaVerisi:
 	var rota := RotaVerisi.new()
 	if duvar.has_area():
-		rota.duvarlar = [duvar]
+		rota.engeller = [duvar]
 	return rota
 
 

@@ -35,12 +35,40 @@ func test_sirali_taslar_tutusla_ya_da_sicramayla_gecilir() -> void:
 		dogru_mu(ulasilan.has(tas + 1), "%d. taştan sonrakine geçilemiyor" % tas)
 
 
-func test_hicbir_asilis_duvarin_icinde_degil() -> void:
+func test_hicbir_asilis_engelin_icinde_degil() -> void:
 	var rota := _rota()
 	for tas in rota.taslar.size():
 		var yer := RotaTarayici.hazirla(rota, tas).konum
-		for duvar in rota.duvarlar:
-			dogru_mu(not duvar.has_point(yer), "%d. taş duvara gömülü" % tas)
+		for engel in rota.engeller:
+			dogru_mu(not engel.has_point(yer), "%d. taş engele gömülü" % tas)
+
+
+func test_sahanligin_icinden_gecilmez() -> void:
+	var rota := _rota()
+	var b := RotaTarayici.hazirla(rota, -1)
+	b.konum = Vector2(2.4, b.ayarlar.yari_boy)
+	var hiz := Vector2(0.0, b.ayarlar.en_cok_hiz)
+	var yol := Yorunge.yol(b.konum, hiz, b.ayarlar, rota, 120)
+	var bas := 0.0
+	for nokta in yol:
+		bas = maxf(bas, nokta.y + b.ayarlar.yari_boy)
+	var alt_yuz := 3.0 - SahanlikDugumu.KALINLIK
+	dogru_mu(bas <= alt_yuz + 0.001, "baş sahanlığın altında kalmalı: %s" % bas)
+
+
+func test_son_tastan_ust_sahanliga_cikilir() -> void:
+	var rota := _rota()
+	var b := RotaTarayici.hazirla(rota, rota.taslar.size() - 1)
+	var ust: float = 11.1 + b.ayarlar.yari_boy
+	var inis := 0
+	for a in RotaTarayici.ACI_SAYISI:
+		var yon := Vector2.from_angle(TAU * a / RotaTarayici.ACI_SAYISI)
+		for guc in 16:
+			var hiz := Yorunge.baslangic_hizi(yon, guc / 15.0, false, b.ayarlar)
+			var yol := Yorunge.yol(b.konum, hiz, b.ayarlar, rota, 200)
+			if is_equal_approx(yol[yol.size() - 1].y, ust):
+				inis += 1
+	dogru_mu(inis >= 10, "üst sahanlığa iniş hoşgörülü olmalı: %d" % inis)
 
 
 func test_buz_araligi_sicrama_ister() -> void:

@@ -6,7 +6,7 @@ var taslar := PackedVector2Array()
 var sahanliklar: Array[Sahanlik] = []
 var baslangic := Vector2.ZERO
 ## Gövde merkezinin giremeyeceği alanlar. Yatayda başka sınır yoktur.
-var duvarlar: Array[Rect2] = []
+var engeller: Array[Rect2] = []
 
 
 ## Ayaklar bu adımda bir sahanlığın üstünden geçiyorsa onu verir.

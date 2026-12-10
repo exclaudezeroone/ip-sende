@@ -10,24 +10,27 @@ func rota_verisi(ayarlar: HareketAyarlari) -> RotaVerisi:
 		if dugum is TasDugumu:
 			rota.taslar.append(yer)
 		elif dugum is SahanlikDugumu:
-			var yari: float = (dugum as SahanlikDugumu).genislik * 0.5
-			rota.sahanliklar.append(Sahanlik.new(yer.x - yari, yer.x + yari, yer.y))
+			var genislik := (dugum as SahanlikDugumu).genislik
+			var kalinlik := SahanlikDugumu.KALINLIK
+			var taban := yer - Vector2(0.0, kalinlik)
+			_engel_ekle(rota, taban, Vector2(genislik, kalinlik), ayarlar.yari_en, ayarlar)
 		elif dugum is DuvarDugumu:
-			_duvar_ekle(rota, yer, (dugum as DuvarDugumu).boyut, ayarlar)
+			var boyut := (dugum as DuvarDugumu).boyut
+			_engel_ekle(rota, yer, boyut, ayarlar.duvar_payi, ayarlar)
 	var baslangic := get_node("Baslangic") as Node3D
 	rota.baslangic = _duzlemdeki_yer(baslangic)
 	return rota
 
 
-## Duvar, gövde payı kadar büyütülmüş engel ve üstünde durulan bir yüzdür.
-func _duvar_ekle(
-	rota: RotaVerisi, taban: Vector2, boyut: Vector2, ayarlar: HareketAyarlari
+## Katı cisim: gövde payı kadar büyütülmüş engel ve üstünde durulan yüzü.
+func _engel_ekle(
+	rota: RotaVerisi, taban: Vector2, boyut: Vector2, yan_pay: float, ayarlar: HareketAyarlari
 ) -> void:
-	var sol := taban.x - boyut.x * 0.5 - ayarlar.yari_en
-	var sag := taban.x + boyut.x * 0.5 + ayarlar.yari_en
+	var sol := taban.x - boyut.x * 0.5 - yan_pay
+	var sag := taban.x + boyut.x * 0.5 + yan_pay
 	var alt := taban.y - ayarlar.yari_boy
 	var ust := taban.y + boyut.y
-	rota.duvarlar.append(Rect2(sol, alt, sag - sol, ust + ayarlar.yari_boy - alt))
+	rota.engeller.append(Rect2(sol, alt, sag - sol, ust + ayarlar.yari_boy - alt))
 	rota.sahanliklar.append(Sahanlik.new(sol, sag, ust))
 
 
