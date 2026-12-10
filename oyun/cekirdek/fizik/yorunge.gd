@@ -28,20 +28,22 @@ static func hizi_ilerlet(hiz: Vector2, ayarlar: HareketAyarlari) -> Vector2:
 	return Vector2(hiz.x / (1.0 + direnc * ADIM), hiz.y - ayarlar.yercekimi * ADIM)
 
 
-## Duvar yanlarına çarpan gövde yatay hızını kaybeder.
+## Duvara yandan çarpan yatay, alttan çarpan dikey hızını kaybeder.
+## Üstten gelen iniş sahanlık olarak ayrıca ele alınır.
 static func hareket_et(konum: Vector2, hiz: Vector2, rota: RotaVerisi) -> PackedVector2Array:
 	var yeni := konum + hiz * ADIM
 	var sonuc_hizi := hiz
-	# Tam sınır temasında da dışarı yönelen hızı aynı adımda durdur.
-	if (
-		yeni.x < rota.sol_sinir
-		or yeni.x > rota.sag_sinir
-		or (
-			(yeni.x == rota.sol_sinir and hiz.x < 0.0) or (yeni.x == rota.sag_sinir and hiz.x > 0.0)
-		)
-	):
-		yeni.x = clampf(yeni.x, rota.sol_sinir, rota.sag_sinir)
-		sonuc_hizi.x = 0.0
+	for duvar in rota.duvarlar:
+		var icinde_x := yeni.x > duvar.position.x and yeni.x < duvar.end.x
+		var icinde_y := yeni.y > duvar.position.y and yeni.y < duvar.end.y
+		if not (icinde_x and icinde_y):
+			continue
+		if konum.x <= duvar.position.x or konum.x >= duvar.end.x:
+			yeni.x = duvar.position.x if konum.x <= duvar.position.x else duvar.end.x
+			sonuc_hizi.x = 0.0
+		elif konum.y <= duvar.position.y:
+			yeni.y = duvar.position.y
+			sonuc_hizi.y = 0.0
 	return PackedVector2Array([yeni, sonuc_hizi])
 
 

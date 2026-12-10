@@ -24,4 +24,4 @@ func _physics_process(sure: float) -> void:
 
 func _hedef() -> Vector3:
 	var konum := _sefer.benzetim.konum
-	return Vector3(konum.x * 0.5, maxf(konum.y + YUKARI_PAY, ALT_SINIR), UZAKLIK)
+	return Vector3(konum.x, maxf(konum.y + YUKARI_PAY, ALT_SINIR), UZAKLIK)

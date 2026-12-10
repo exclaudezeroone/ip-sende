@@ -12,7 +12,7 @@ var benzetim: TirmanisBenzetimi
 
 
 func _ready() -> void:
-	benzetim = TirmanisBenzetimi.new(_katman.rota_verisi(), AYARLAR)
+	benzetim = TirmanisBenzetimi.new(_katman.rota_verisi(AYARLAR), AYARLAR)
 	tirmanici.bagla(benzetim)
 
 

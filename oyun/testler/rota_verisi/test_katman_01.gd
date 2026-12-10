@@ -8,7 +8,7 @@ const ARALIK_SONRASI := 4
 
 func _rota() -> RotaVerisi:
 	var katman := KATMAN.instantiate() as KatmanDugumu
-	var rota := katman.rota_verisi()
+	var rota := katman.rota_verisi(RotaTarayici.AYARLAR)
 	katman.free()
 	return rota
 
@@ -33,6 +33,14 @@ func test_sirali_taslar_tutusla_ya_da_sicramayla_gecilir() -> void:
 			continue
 		var ulasilan := RotaTarayici.sicramayla_ulasilanlar(rota, tas)
 		dogru_mu(ulasilan.has(tas + 1), "%d. taştan sonrakine geçilemiyor" % tas)
+
+
+func test_hicbir_asilis_duvarin_icinde_degil() -> void:
+	var rota := _rota()
+	for tas in rota.taslar.size():
+		var yer := RotaTarayici.hazirla(rota, tas).konum
+		for duvar in rota.duvarlar:
+			dogru_mu(not duvar.has_point(yer), "%d. taş duvara gömülü" % tas)
 
 
 func test_buz_araligi_sicrama_ister() -> void:

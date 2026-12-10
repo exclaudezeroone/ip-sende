@@ -20,6 +20,8 @@ extends Resource
 
 @export_group("Beden")
 @export var yari_boy := 0.9
+## Duvara yaslanınca gövde merkezinin duvardan uzaklığı; kollar içeri girmesin.
+@export var yari_en := 0.5
 @export var omuz_yuksekligi := 0.45
 ## Asılıyken tutulan noktanın gövde merkezine uzaklığı.
 @export var asili_mesafesi := 0.9

@@ -5,8 +5,8 @@ extends RefCounted
 var taslar := PackedVector2Array()
 var sahanliklar: Array[Sahanlik] = []
 var baslangic := Vector2.ZERO
-var sol_sinir := -8.0
-var sag_sinir := 8.0
+## Gövde merkezinin giremeyeceği alanlar. Yatayda başka sınır yoktur.
+var duvarlar: Array[Rect2] = []
 
 
 ## Ayaklar bu adımda bir sahanlığın üstünden geçiyorsa onu verir.

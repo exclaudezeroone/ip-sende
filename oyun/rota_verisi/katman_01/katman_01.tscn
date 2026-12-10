@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://oyun/rota/tas.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://oyun/rota/buz.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://oyun/rota/sahanlik.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://oyun/rota/duvar.tscn" id="5"]
 
 [sub_resource type="StandardMaterial3D" id="kaya"]
 albedo_color = Color(0.2000, 0.2784, 0.3922, 1)
@@ -78,10 +79,18 @@ genislik = 3.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 12.0, 0)
 genislik = 3.0
 
-[node name="Duvar" type="MeshInstance3D" parent="."]
+[node name="ArkaKaya" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -0.3)
 mesh = SubResource("duvar_ag")
 
 [node name="ZeminKutlesi" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.35, 0.45)
 mesh = SubResource("kutle_ag")
+
+[node name="SolDuvar" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0, 0)
+boyut = Vector2(12, 24)
+
+[node name="SagDuvar" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 0)
+boyut = Vector2(12, 24)
