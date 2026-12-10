@@ -82,6 +82,18 @@ func nisan_yolu(en_cok_adim: int) -> PackedVector2Array:
 	return Yorunge.yol(konum, _sicrama_hizi(), ayarlar, rota, en_cok_adim)
 
 
+## Nişan yayının verilen adımında basılırsa bir taş tutulur mu.
+func yolda_yakalanir(nokta: Vector2, adim_sayisi: int) -> bool:
+	var yer := nokta + Vector2(0.0, ayarlar.omuz_yuksekligi)
+	for aday in rota.taslar.size():
+		# Bırakılan taş, kilit süresi dolmadan yeniden tutulamaz.
+		if aday == tas and adim_sayisi < ayarlar.onceki_tas_kilidi_adimi:
+			continue
+		if yer.distance_to(rota.taslar[aday]) <= ayarlar.yakalama_menzili:
+			return true
+	return false
+
+
 func _basildi() -> void:
 	var aday := hedef_tas()
 	if durum == Durum.HAVADA:

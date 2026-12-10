@@ -119,3 +119,37 @@ func test_erken_basis_pay_icinde_yakalar() -> void:
 	for i in 6:
 		b.adim(_kare(hedef))
 	esit_mi(b.tas, 1, "erken basış yakalamalı")
+
+
+func test_onizlemenin_her_noktasi_ucusla_ayni() -> void:
+	var b := _benzetim()
+	var nisan := Vector2(2.0, 4.0)
+	b.adim(_kare(nisan, true))
+	for i in 25:
+		b.adim(_kare(nisan))
+	var yol := b.nisan_yolu(300)
+	b.adim(_kare(nisan, false, true))
+	for i in range(1, yol.size()):
+		dogru_mu(b.konum.is_equal_approx(yol[i]), "%d. adımda sapma" % i)
+		b.adim(_kare(nisan))
+
+
+func test_yayda_isaretlenen_adimlar_ucusta_yakalanir() -> void:
+	var b := _benzetim()
+	var nisan := b.rota.taslar[1] + Vector2(0.0, 1.0)
+	b.adim(_kare(b.rota.taslar[0], true))
+	b.adim(_kare(nisan, true))
+	for i in 30:
+		b.adim(_kare(nisan))
+	var yol := b.nisan_yolu(300)
+	var beklenen: Array[bool] = []
+	for i in range(1, yol.size()):
+		beklenen.append(b.yolda_yakalanir(yol[i], i))
+	dogru_mu(beklenen.has(true), "yayda yakalanabilir bölüm olmalı")
+	b.adim(_kare(nisan, false, true))
+	for i in beklenen.size():
+		if b.durum != TirmanisBenzetimi.Durum.HAVADA:
+			break
+		var yakalanir := b.el_yetisir(0) or b.el_yetisir(1)
+		esit_mi(yakalanir, beklenen[i], "%d. adım" % (i + 1))
+		b.adim(_kare(nisan))
