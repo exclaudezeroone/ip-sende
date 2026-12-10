@@ -4,13 +4,11 @@
 [ext_resource type="PackedScene" path="res://oyun/sefer/sefer.tscn" id="2"]
 [ext_resource type="Script" path="res://sunum/kamera/takip_kamerasi.gd" id="3"]
 [ext_resource type="Script" path="res://sunum/arayuz/nisan_cizimi.gd" id="4"]
+[ext_resource type="Script" path="res://sunum/efekt/toz_efekti.gd" id="5"]
 
 [sub_resource type="Environment" id="ortam"]
 background_mode = 1
 background_color = Color(0.1255, 0.1686, 0.2588, 1)
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.4
 
 [node name="Ana" type="Node"]
 script = ExtResource("1")
@@ -18,18 +16,15 @@ script = ExtResource("1")
 [node name="Ortam" type="WorldEnvironment" parent="."]
 environment = SubResource("ortam")
 
-[node name="Isik" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, -0.3214, 0.383, 0, 0.766, 0.6428, -0.5, -0.5567, 0.6634, 0, 0, 0)
-light_color = Color(1, 1, 1, 1)
-light_energy = 0.45
-shadow_enabled = true
-
 [node name="Sefer" parent="." instance=ExtResource("2")]
 
 [node name="TakipKamerasi" type="Camera3D" parent="."]
 current = true
 fov = 40.0
 script = ExtResource("3")
+
+[node name="TozEfekti" type="Node3D" parent="."]
+script = ExtResource("5")
 
 [node name="Arayuz" type="CanvasLayer" parent="."]
 

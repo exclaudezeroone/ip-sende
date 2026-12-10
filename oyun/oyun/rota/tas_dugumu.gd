@@ -1,6 +1,12 @@
+@tool
 class_name TasDugumu
 extends Node3D
 ## Rotaya elle yerleştirilen tutamak. Kökü elin tuttuğu noktadır.
 
-## Görünen yüzün derinliği; nişan ve işaretler bu düzlemde hesaplanır.
+const MODEL := preload("res://varliklar/modeller/tas.glb")
+## Görünen yüzün derinliği; nişan bu düzlemde hesaplanır.
 const ON_YUZ := 0.38
+
+
+func _ready() -> void:
+	DuzBoya.golgeli_ekle(self, MODEL)

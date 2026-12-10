@@ -7,8 +7,8 @@ const YERLESME_SURESI := 0.15
 const DERINLIK := 0.55
 const KOL_DERINLIGI := 0.15
 const EL_DERINLIGI := 0.32
-const OMUZ_ARALIGI := 0.22
-const EL_ARALIGI := 0.12
+const OMUZ_ARALIGI := 0.25
+const EL_ARALIGI := 0.2
 const SALLANAN_EL := Vector2(0.38, 0.05)
 const HAVADAKI_EL := Vector2(0.4, 0.75)
 
@@ -16,8 +16,8 @@ var _benzetim: TirmanisBenzetimi
 var _kayma := Vector2.ZERO
 
 @onready var _beden: BedenYaylanmasi = $Beden
-@onready var _kollar: Array[MeshInstance3D] = [$KolSol, $KolSag]
-@onready var _eller: Array[MeshInstance3D] = [$ElSol, $ElSag]
+@onready var _kollar: Array[Node3D] = [$KolSol, $KolSag]
+@onready var _eller: Array[Node3D] = [$ElSol, $ElSag]
 
 
 func bagla(benzetim: TirmanisBenzetimi) -> void:

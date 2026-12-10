@@ -3,28 +3,27 @@ class_name SahanlikDugumu
 extends Node3D
 ## Üstünde durulan çıkıntı. Kökü üst yüzün ortasıdır.
 
+const MODEL := preload("res://varliklar/modeller/raf_dilimi.glb")
 const KALINLIK := 0.35
-const DERINLIK := 0.9
-const TAS_RENGI := Color("734553")
 
 @export var genislik := 4.0:
 	set(deger):
 		genislik = deger
-		_kur()
+		if is_node_ready():
+			_kur()
 
 
 func _ready() -> void:
 	_kur()
 
 
+## Bir metrelik dilimler yan yana dizilir.
 func _kur() -> void:
-	var yuz := get_node_or_null("Yuz") as MeshInstance3D
-	if yuz == null:
-		return
-	var kutu := BoxMesh.new()
-	kutu.size = Vector3(genislik, KALINLIK, DERINLIK)
-	var malzeme := StandardMaterial3D.new()
-	malzeme.albedo_color = TAS_RENGI
-	kutu.material = malzeme
-	yuz.mesh = kutu
-	yuz.position = Vector3(0.0, -KALINLIK * 0.5, DERINLIK * 0.5)
+	for eski in get_children():
+		eski.free()
+	var adet := maxi(roundi(genislik), 1)
+	var en := genislik / adet
+	var olcek := Basis.from_scale(Vector3(en, 1.0, 1.0))
+	for i in adet:
+		var yer := Vector3(-genislik * 0.5 + en * (i + 0.5), 0.0, 0.0)
+		DuzBoya.golgeli_ekle(self, MODEL, Transform3D(olcek, yer))

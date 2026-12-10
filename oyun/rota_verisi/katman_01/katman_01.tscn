@@ -5,25 +5,9 @@
 [ext_resource type="PackedScene" path="res://oyun/rota/buz.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://oyun/rota/sahanlik.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://oyun/rota/duvar.tscn" id="5"]
-
-[sub_resource type="StandardMaterial3D" id="kaya"]
-albedo_color = Color(0.2000, 0.2784, 0.3922, 1)
-diffuse_mode = 3
-specular_mode = 2
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="duvar_ag"]
-material = SubResource("kaya")
-size = Vector3(40, 24, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="toprak"]
-albedo_color = Color(0.4510, 0.2706, 0.3255, 1)
-diffuse_mode = 3
-specular_mode = 2
-
-[sub_resource type="BoxMesh" id="kutle_ag"]
-material = SubResource("toprak")
-size = Vector3(40, 4, 0.9)
+[ext_resource type="Script" path="res://oyun/boya/boyali_model.gd" id="6"]
+[ext_resource type="PackedScene" path="res://varliklar/modeller/arka_kaya.glb" id="7"]
+[ext_resource type="PackedScene" path="res://varliklar/modeller/toprak.glb" id="8"]
 
 [node name="Katman01" type="Node3D"]
 script = ExtResource("1")
@@ -79,13 +63,15 @@ genislik = 3.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 11.1, 0)
 genislik = 3.8
 
-[node name="ArkaKaya" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -0.3)
-mesh = SubResource("duvar_ag")
+[node name="ArkaKaya" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -0.05)
+script = ExtResource("6")
+model = ExtResource("7")
 
-[node name="ZeminKutlesi" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.35, 0.45)
-mesh = SubResource("kutle_ag")
+[node name="ZeminKutlesi" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+script = ExtResource("6")
+model = ExtResource("8")
 
 [node name="SolDuvar" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0, 0)

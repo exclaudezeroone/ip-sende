@@ -1,15 +1,15 @@
 @tool
 class_name BuzDugumu
-extends MeshInstance3D
+extends Node3D
 ## Düz, tutamaksız yüz. Yalnız görünüştür: buzda taş yoktur.
 
-const KALINLIK := 0.08
-const RENK := Color("a4d7ea")
+const MODEL := preload("res://varliklar/modeller/buz.glb")
 
 @export var boyut := Vector2(2.0, 3.0):
 	set(deger):
 		boyut = deger
-		_kur()
+		if is_node_ready():
+			_kur()
 
 
 func _ready() -> void:
@@ -17,10 +17,8 @@ func _ready() -> void:
 
 
 func _kur() -> void:
-	var kutu := BoxMesh.new()
-	kutu.size = Vector3(boyut.x, boyut.y, KALINLIK)
-	var malzeme := StandardMaterial3D.new()
-	malzeme.albedo_color = RENK
-	malzeme.roughness = 0.2
-	kutu.material = malzeme
-	mesh = kutu
+	for eski in get_children():
+		eski.free()
+	var yuz := DuzBoya.model(MODEL)
+	yuz.scale = Vector3(boyut.x, boyut.y, 1.0)
+	add_child(yuz)

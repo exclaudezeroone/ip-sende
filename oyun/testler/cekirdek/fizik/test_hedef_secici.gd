@@ -1,7 +1,6 @@
 extends TestKumesi
 
 const AYARLAR := preload("res://cekirdek/fizik/hareket_ayarlari.tres")
-const TAS := preload("res://oyun/rota/tas.tscn")
 const PAY := 0.1
 
 
@@ -29,11 +28,11 @@ func test_ust_uste_adaylarda_secim_sabit() -> void:
 
 
 func test_nisan_alani_gorunen_tasla_ayni() -> void:
-	var tas := TAS.instantiate() as Node3D
+	var tas := TasDugumu.MODEL.instantiate() as Node3D
 	var kutu := AABB()
-	for ag: Node in tas.get_children():
-		var parca := ag as MeshInstance3D
-		var sinir := parca.transform * parca.get_aabb()
+	for dugum: Node in tas.find_children("*", "MeshInstance3D", true, false):
+		var ag := dugum as MeshInstance3D
+		var sinir := ag.transform * ag.get_aabb()
 		kutu = sinir if kutu.size == Vector3.ZERO else kutu.merge(sinir)
 	tas.free()
 	dogru_mu(is_equal_approx(kutu.size.x * 0.5, AYARLAR.tas_yarim_genislik), "genişlik")

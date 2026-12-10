@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://oyun/rota/buz_dugumu.gd" id="1"]
 
-[node name="Buz" type="MeshInstance3D"]
+[node name="Buz" type="Node3D"]
 script = ExtResource("1")
